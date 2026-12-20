@@ -31,4 +31,5 @@
     </article>
     {{ if $toc }}<aside class="toc"><h2>本篇目录</h2>{{ .TableOfContents }}</aside>{{ end }}
   </div>
+  {{ if strings.Contains .Content "<img" }}{{ partial "image-viewer.html" . }}{{ end }}
 {{ end }}

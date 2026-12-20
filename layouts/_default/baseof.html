@@ -22,7 +22,9 @@
     {{ end }}
   {{ end }}
 </head>
-<body data-index="{{ (site.Home.OutputFormats.Get "json").RelPermalink }}">
+{{- $revision := crypto.SHA256 (partialCached "notes-json.html" site.Home) -}}
+{{- $version := resources.FromString "notes-version.txt" $revision -}}
+<body data-index="{{ (site.Home.OutputFormats.Get "json").RelPermalink }}" data-version="{{ $version.RelPermalink }}" data-revision="{{ $revision }}">
   <a class="skip" href="#main">跳到正文</a>
   {{ partial "header.html" . }}
   <main class="wrap" id="main">{{ block "main" . }}{{ end }}</main>

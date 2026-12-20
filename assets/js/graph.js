@@ -1,54 +1,132 @@
-(async () => {
+(() => {
   const get = id => document.getElementById(id);
   const preview = get('preview');
   const stage = preview || get('graph');
   const backlinks = get('backlinks');
-  let notes;
-  try {
-    notes = await loadNotes();
-  } catch {
-    if (stage) stage.textContent = '图谱加载失败，请刷新重试。';
-    return;
+  if (!stage && !backlinks) return;
+  const refreshButton = get('refresh-graph');
+  const status = get('graph-status');
+  let notes, focus, refreshing;
+
+  // Poll the small build fingerprint, not the full text of every note.
+  // A new URL per minute also avoids a stale Pages/CDN response.
+  async function refresh(manual = false) {
+    if (refreshing || document.hidden) return;
+    refreshing = true;
+    if (refreshButton) refreshButton.disabled = true;
+    if (manual) status.textContent = '正在检查更新…';
+    try {
+      const {version, revision} = document.body.dataset;
+      const stamp = manual ? Date.now() : Math.floor(Date.now() / 60000);
+      const response = await fetch(version + '?t=' + stamp, {cache: 'no-store'});
+      if (!response.ok) throw new Error(response.status);
+      const next = (await response.text()).trim();
+      if (!/^[a-f0-9]{64}$/.test(next)) throw new Error('Invalid revision');
+      if (next !== revision) {
+        // Keep the library list and graph on the same publication.
+        const library = preview ? await fetchLibrary(next) : null;
+        const data = await loadNotes(next);
+        const sort = document.querySelector('.sort select')?.value;
+        if (library) {
+          const placeholder = library.querySelector('#preview');
+          preview.hidden = placeholder.hidden;
+          placeholder.replaceWith(preview);
+          get('main').replaceChildren(...library.childNodes);
+        }
+        document.body.dataset.revision = next;
+        document.dispatchEvent(new CustomEvent('notes-updated', {detail: data}));
+        const select = document.querySelector('.sort select');
+        if (sort && select) {
+          select.value = sort;
+          select.onchange();
+        }
+        update(data);
+      } else if (!notes) {
+        update(await loadNotes());
+      }
+      if (manual) {
+        highlight();
+        status.textContent += next === revision ? ' · 已是最新' : ' · 已更新';
+      }
+    } catch {
+      // Keep the current drawing during a temporary network failure.
+      if (!notes) {
+        try { update(await loadNotes()); }
+        catch {
+          if (status) status.textContent = '图谱暂时无法加载，请重试。';
+          if (preview) preview.textContent = '图谱暂时无法加载。';
+        }
+      }
+      if (manual) status.textContent = '更新失败，请稍后重试。';
+    } finally {
+      refreshing = false;
+      if (refreshButton) refreshButton.disabled = false;
+    }
+  }
+
+  async function fetchLibrary(revision) {
+    const response = await fetch(home + '?v=' + revision, {cache: 'no-store'});
+    if (!response.ok) throw new Error(response.status);
+    const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+    if (page.body.dataset.revision !== revision || !page.querySelector('main #preview')) {
+      throw new Error('The new library is not available yet');
+    }
+    return page.querySelector('main');
+  }
+
+  function watch() {
+    refresh();
+    window.setInterval(() => refresh(), 60000);
+    document.addEventListener('visibilitychange', () => refresh());
+    window.addEventListener('pageshow', event => { if (event.persisted) refresh(); });
+    window.addEventListener('online', () => refresh());
+    if (refreshButton) refreshButton.onclick = () => refresh(true);
   }
 
   // Only links to a published note on this site count as references.
   const home = document.querySelector('.brand').pathname;
   const normalize = path => path.replace(/\/(index\.html)?$/, '');
-  const byPath = new Map(notes.map(n => [normalize(n.url), n]));
   const canonical = new URL(document.querySelector('link[rel=canonical]').href);
-  function reference(link, note) {
+  function reference(link, note, byPath) {
     try {
       const url = new URL(link, location.origin + note.url);
       if (url.origin !== location.origin && url.origin !== canonical.origin) return;
       return byPath.get(normalize(url.pathname));
     } catch { return; }
   }
-  for (const note of notes) {
-    note.refs = new Set(note.links.map(link => reference(link, note)).filter(n => n && n !== note));
+  function update(data) {
+    notes = data;
+    const byPath = new Map(notes.map(n => [normalize(n.url), n]));
+    for (const note of notes) {
+      note.refs = new Set(note.links.map(link => reference(link, note, byPath)).filter(n => n && n !== note));
+    }
+    if (backlinks) {
+      const list = backlinks.querySelector('ul');
+      list.replaceChildren();
+      const current = byPath.get(normalize(backlinks.dataset.note));
+      for (const note of notes.filter(n => n.refs.has(current))) {
+        const li = document.createElement('li');
+        const link = document.createElement('a');
+        link.href = note.url;
+        link.textContent = note.title;
+        li.append(link);
+        list.append(li);
+      }
+      backlinks.hidden = !list.childElementCount;
+      return;
+    }
+    focus = !preview && byPath.get(normalize(new URLSearchParams(location.search).get('note') || ''));
+    if (!preview) {
+      document.querySelector('.graph-head h1').textContent = focus ? '局部图谱' : '关系图谱';
+      get('global').hidden = !focus;
+      get('graph-empty').hidden = !!notes.length;
+    }
+    if (!stage.contains(canvas)) stage.replaceChildren(canvas);
+    build();
   }
   if (backlinks) {
-    const current = byPath.get(normalize(backlinks.dataset.note));
-    for (const note of notes.filter(n => n.refs.has(current))) {
-      const li = document.createElement('li');
-      const link = document.createElement('a');
-      link.href = note.url;
-      link.textContent = note.title;
-      li.append(link);
-      backlinks.querySelector('ul').append(li);
-      backlinks.hidden = false;
-    }
+    watch();
     return;
-  }
-  if (!stage) return;
-  if (!notes.length) {
-    stage.textContent = '还没有发布笔记。';
-    return;
-  }
-
-  const focus = !preview && byPath.get(normalize(new URLSearchParams(location.search).get('note') || ''));
-  if (focus) {
-    document.querySelector('.graph-head h1').textContent = '局部图谱';
-    get('global').hidden = false;
   }
 
   const svg = (tag, attrs = {}) => {
@@ -61,12 +139,11 @@
   const arrow = svg('marker', {id: 'arrow', orient: 'auto', markerWidth: 8, markerHeight: 8, refX: 7, refY: 4});
   arrow.append(svg('path', {d: 'M0 1 7 4 0 7z', fill: 'var(--accent)'}));
   canvas.append(arrow, layer);
-  stage.append(canvas);
-  let nodes, edges, zoom, offsetX, offsetY;
+  let nodes = [], edges = [], zoom = 1, offsetX = 0, offsetY = 0;
   const filter = get('filter');
-  const status = get('graph-status');
 
   function build() {
+    if (!notes) return;
     const index = new Map();
     edges = [];
     function node(url, name, kind) {
@@ -178,7 +255,7 @@
         el.onblur = () => highlight();
       }
       el.append(svg('circle', {r: n.radius}));
-      if (!preview || n.kind === 'category') {
+      if (!preview || n.kind === 'category' || (n.kind === 'note' && notes.length <= 4)) {
         n.label = svg('text');
         el.append(n.label);
       }
@@ -206,7 +283,9 @@
     }
     for (const {a,b,line} of edges) line.classList.toggle('dim', !!selecting && !found.has(a) && !found.has(b));
     status.textContent = hovered ? hovered.name : query ? '匹配 ' + found.size + ' 个节点'
-      : nodes.filter(n => n.kind === 'note').length + ' 篇笔记 · ' + edges.filter(e => e.direct).length + ' 条正文引用';
+      : nodes.filter(n => n.kind === 'note').length + ' 篇笔记 · '
+        + edges.filter(e => !e.direct && e.a.kind === 'note').length + ' 条关联 · '
+        + edges.filter(e => e.direct).length + ' 条引用';
   }
 
   function transform() {
@@ -218,12 +297,13 @@
     }
   }
   function fit() {
+    if (!nodes.length) return;
     const width = stage.clientWidth, height = stage.clientHeight;
     const compact = width < 600;
     const xs = nodes.map(n => n.initialX), ys = nodes.map(n => n.initialY);
     const left = Math.min(...xs), top = Math.min(...ys);
     const dx = Math.max(...xs) - left, dy = Math.max(...ys) - top;
-    const margin = preview ? 48 : compact ? 102 : 246;
+    const margin = preview ? (notes.length <= 4 ? 94 : 48) : compact ? 116 : 246;
     const sx = Math.min(preview ? .6 : 1.6, (width-margin)/(dx || 1));
     const sy = Math.min(preview ? .85 : 1.6, (height-(preview ? 63 : 186))/(dy || 1));
     zoom = 1;
@@ -234,7 +314,7 @@
       n.y = (n.initialY - top - dy/2) * sy;
       if (!n.label) continue;
       const name = compact && n.kind === 'note' ? n.name.split(' · ')[0] : n.name;
-      const limit = compact ? 12 : 24;
+      const limit = compact ? (/^[\x20-\x7e]+$/.test(name) ? 16 : 10) : 24;
       n.label.textContent = name.length > limit ? name.slice(0,limit) + '…' : name;
       n.above = n.y < -60;
     }
@@ -256,7 +336,7 @@
     }
     transform();
   }
-  build();
+  watch();
   new ResizeObserver(() => fit()).observe(stage);
   if (preview) return;
 

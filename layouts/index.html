@@ -4,6 +4,7 @@
     <div class="index-page">
       <h1>{{ .Title }}</h1>
       <p class="empty">还没有发布笔记。</p>
+      <div id="preview" hidden></div>
     </div>
   {{ else }}
   {{ $categories := site.Taxonomies.categories.ByCount }}

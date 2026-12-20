@@ -1,8 +1,10 @@
 // Shared by search, the graph and backlinks. Failed loads may be retried.
 let indexPromise;
-function loadNotes() {
-  if (!indexPromise) {
-    indexPromise = fetch(document.body.dataset.index)
+function loadNotes(revision = document.body.dataset.revision) {
+  if (!indexPromise || revision !== document.body.dataset.revision) {
+    const url = new URL(document.body.dataset.index, location.href);
+    url.searchParams.set('v', revision);
+    indexPromise = fetch(url)
       .then(response => {
         if (!response.ok) throw new Error(response.status);
         return response.json();
@@ -37,12 +39,16 @@ function loadNotes() {
     try { localStorage.setItem('theme', root.dataset.theme); } catch {}
   };
 
-  const list = document.querySelector('.notes');
-  if (list) {
+  let applyFilter;
+  window.addEventListener('popstate', () => applyFilter?.());
+  function initLibrary() {
+    const list = document.querySelector('.notes');
+    applyFilter = null;
+    if (!list) return;
     const filters = document.querySelector('.filters');
     if (filters) {
       const all = filters.querySelector('a');
-      function applyFilter() {
+      applyFilter = () => {
         const category = new URL(location.href).searchParams.get('category');
         const active = [...filters.children].find(a => a.pathname === category) || all;
         for (const link of filters.children) {
@@ -52,7 +58,7 @@ function loadNotes() {
         for (const row of list.children) {
           row.hidden = active !== all && ![...row.querySelectorAll('.category')].some(a => a.pathname === active.pathname);
         }
-      }
+      };
       filters.onclick = event => {
         const link = event.target.closest('a');
         if (!link || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -63,7 +69,6 @@ function loadNotes() {
         history.pushState(null, '', url);
         applyFilter();
       };
-      window.addEventListener('popstate', applyFilter);
       applyFilter();
     }
     const views = document.querySelectorAll('button[data-view]');
@@ -96,7 +101,23 @@ function loadNotes() {
     };
   }
 
+  initLibrary();
+
   let notes, fuse;
+  function setIndex(data) {
+    notes = data;
+    fuse = new Fuse(notes, {
+      keys: ['title', 'original', 'categories.name', 'tags.name', { name: 'text', weight: .4 }],
+      ignoreLocation: true, threshold: .22
+    });
+  }
+  document.addEventListener('notes-updated', event => {
+    if (notes || dialog.open) {
+      setIndex(event.detail);
+      if (dialog.open) search();
+    }
+    if (document.querySelector('#preview')) initLibrary();
+  });
   function message(text) {
     const p = document.createElement('p');
     p.className = 'empty';
@@ -129,11 +150,7 @@ function loadNotes() {
     if (!notes) {
       message('正在加载笔记…');
       try {
-        notes = await loadNotes();
-        fuse = new Fuse(notes, {
-          keys: ['title', 'original', 'categories.name', 'tags.name', { name: 'text', weight: .4 }],
-          ignoreLocation: true, threshold: .22
-        });
+        setIndex(await loadNotes());
       } catch {
         return message('笔记索引加载失败，请稍后重试。');
       }
@@ -162,7 +179,7 @@ function loadNotes() {
 
   document.addEventListener('keydown', event => {
     if (event.key === 'Escape') setMenu(false);
-    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !document.querySelector('#image-viewer[open]')) {
       event.preventDefault();
       openSearch();
     }
