@@ -1,7 +1,7 @@
 +++
 title = "MarketProfile"
 date = 2026-12-20T19:03:28+08:00
-categories = ["交易"]
+categories = ["交易技术"]
 tags = ["Marketprofile", "订单流"]
 draft = false
 +++
