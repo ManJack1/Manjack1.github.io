@@ -1,0 +1,9 @@
+{{- $src := .Destination -}}
+{{- $image := .Page.Resources.Get $src -}}
+<img loading="lazy" decoding="async"
+  {{- if and $image (eq $image.ResourceType "image") (ne $image.MediaType.SubType "svg") }}
+  src="{{ $image.RelPermalink }}" width="{{ $image.Width }}" height="{{ $image.Height }}"
+  {{- else }}
+  src="{{ $src }}"
+  {{- end }}
+  alt="{{ .PlainText }}"{{ with .Title }} title="{{ . }}"{{ end }}>
