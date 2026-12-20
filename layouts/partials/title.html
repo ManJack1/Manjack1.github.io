@@ -1,0 +1,9 @@
+{{- if eq .Kind "taxonomy" -}}
+  {{ if eq .Data.Plural "categories" }}分类{{ else }}标签{{ end }}
+{{- else if eq .Kind "term" -}}
+  {{ .Data.Term }}
+{{- else if and .IsSection (eq .Section "posts") -}}
+  时间归档
+{{- else -}}
+  {{ .LinkTitle }}
+{{- end -}}

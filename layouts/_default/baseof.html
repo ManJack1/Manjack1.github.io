@@ -1,76 +1,42 @@
 <!doctype html>
-<html lang="{{- .Site.Language.LanguageCode -}}" dir="{{- .Site.Language.LanguageDirection | default "ltr" -}}" class="kind-{{ .Kind }}
-{{- if eq .Site.Params.colorScheme "dark" }} dark-mode-on
-{{- else if eq .Site.Params.colorScheme "light" }} dark-mode-off
-{{- end }}">
-
-{{ partial "head.html" . }}
-
-<body>
-{{ partialCached "header.html" . .Site.Language.Lang }}
-
-    <main class="content-wrapper{{ if .IsPage }} page-with-toc{{ end }}">
-        <article class="content-container">
-
-{{ block "main" . }}{{ end }}
-
-        </article>
-        {{- if .IsPage }}
-        <aside class="toc-sidebar">
-            <div class="toc-inner">
-                <p class="toc-title">目录</p>
-                {{ .TableOfContents }}
-            </div>
-        </aside>
-        {{- end }}
-    </main>
-
-{{ partialCached "footer.html" . .Site.Language.Lang now.Year }}
-
-<div class="search-overlay" id="searchOverlay" aria-hidden="true">
-    <div class="search-modal">
-        <input type="search" id="searchInput" placeholder="Search posts…" autocomplete="off" spellcheck="false">
-        <div id="searchResults" class="search-results"></div>
+<html lang="{{ site.Language.Lang }}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ partial "title.html" . }} · {{ site.Title }}</title>
+  <meta name="description" content="{{ .Description | default site.Params.description }}">
+  <link rel="canonical" href="{{ .Permalink }}">
+  {{ with site.Home.OutputFormats.Get "rss" }}<link rel="alternate" type="application/rss+xml" title="{{ site.Title }}" href="{{ .RelPermalink }}">{{ end }}
+  <script>
+    try {
+      if (localStorage.getItem('theme') === 'dark') document.documentElement.dataset.theme = 'dark';
+    } catch {}
+  </script>
+  {{ with resources.Get "css/custom.css" | minify | fingerprint }}
+  <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+  {{ end }}
+  {{ partial "nonstdmeta.html" . }}
+  {{ if or .IsHome (eq .Layout "graph") (and .IsPage (eq .Section "posts")) }}
+    {{ with resources.Get "js/graph.js" | minify | fingerprint }}
+    <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+    {{ end }}
+  {{ end }}
+</head>
+<body data-index="{{ (site.Home.OutputFormats.Get "json").RelPermalink }}">
+  <a class="skip" href="#main">跳到正文</a>
+  {{ partial "header.html" . }}
+  <main class="wrap" id="main">{{ block "main" . }}{{ end }}</main>
+  <footer class="wrap site-footer">
+    <span>{{ site.Copyright }} {{ now.Year }}</span>
+    {{ with site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">{{ partial "icon.html" "rss" }} RSS 订阅</a>{{ end }}
+  </footer>
+  <dialog id="search-dialog" aria-label="搜索笔记">
+    <div class="search-field">
+      {{ partial "icon.html" "search" }}
+      <input id="search-input" type="search" aria-label="搜索笔记" placeholder="搜索标题、分类、标签或正文…" autocomplete="off" autofocus>
+      <button type="button" data-close aria-label="关闭搜索">{{ partial "icon.html" "close" }}</button>
     </div>
-</div>
-
-{{- if .IsPage }}
-<script>
-(function () {
-  var tocLinks = document.querySelectorAll('.toc-inner nav a');
-  if (!tocLinks.length) return;
-
-  var headings = Array.from(tocLinks).map(function (a) {
-    var id = decodeURIComponent(a.getAttribute('href').slice(1));
-    return { a: a, el: document.getElementById(id) };
-  }).filter(function (h) { return h.el; });
-
-  function activate(a) {
-    tocLinks.forEach(function (l) { l.classList.remove('toc-active'); });
-    a.classList.add('toc-active');
-    // scroll the TOC link into view inside the sidebar
-    var sidebar = document.querySelector('.toc-inner');
-    if (sidebar) {
-      var top = a.offsetTop - sidebar.offsetTop;
-      sidebar.parentElement.scrollTo({ top: top - 80, behavior: 'smooth' });
-    }
-  }
-
-  function onScroll() {
-    var scrollY = window.scrollY + 100;
-    var current = headings[0];
-    for (var i = 0; i < headings.length; i++) {
-      if (headings[i].el.offsetTop <= scrollY) current = headings[i];
-      else break;
-    }
-    activate(current.a);
-  }
-
-  window.addEventListener('scroll', onScroll, { passive: true });
-  onScroll();
-})();
-</script>
-{{- end }}
+    <div id="results" aria-live="polite"></div>
+  </dialog>
 </body>
-
 </html>

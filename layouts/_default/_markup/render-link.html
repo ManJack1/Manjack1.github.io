@@ -1,0 +1,10 @@
+{{- $url := .Destination -}}
+{{- $parsed := urls.Parse $url -}}
+{{- if and (not $parsed.IsAbs) (hasSuffix $parsed.Path ".md") -}}
+  {{- with .Page.GetPage $parsed.Path -}}
+    {{- $url = .RelPermalink -}}
+    {{- with $parsed.RawQuery }}{{ $url = printf "%s?%s" $url . }}{{ end -}}
+    {{- with $parsed.Fragment }}{{ $url = printf "%s#%s" $url . }}{{ end -}}
+  {{- end -}}
+{{- end -}}
+<a href="{{ $url }}"{{ with .Title }} title="{{ . }}"{{ end }}>{{ .Text | safeHTML }}</a>

@@ -1,43 +1,51 @@
 baseURL = 'https://manjack1.github.io/'
-languageCode = 'en-us'
+defaultContentLanguage = 'zh-cn'
 title = 'ManJack'
-theme = 'dario'
-copyright = "© ManJack"
-paginate = 10
+copyright = '© ManJack'
+hasCJKLanguage = true
+capitalizeListTitles = false
 
 [outputs]
   home = ["HTML", "RSS", "JSON"]
 
+[frontmatter]
+  date = ['date', 'publishDate', 'lastmod']
+
 [markup]
-  [markup.goldmark]
-    [markup.goldmark.renderer]
-      unsafe = true
+  [markup.highlight]
+    noClasses = false
+  [markup.goldmark.renderer]
+    unsafe = true
+  [markup.tableOfContents]
+    endLevel = 4
 
 [params]
-  description = "A minimal and clean blog"
-  colorScheme = "toggle"
-  disableFontPreload = true
-
+  description = "ManJack 的个人笔记库。"
   [params.author]
     name = "ManJack"
 
 [menu]
   [[menu.main]]
-    name = "Home"
-    url = "/"
+    name = "笔记库"
+    pageRef = "/"
     weight = 1
-
   [[menu.main]]
-    name = "Posts"
-    url = "/posts"
+    name = "分类"
+    pageRef = "/categories"
     weight = 2
-
   [[menu.main]]
-    name = "About"
-    url = "/about"
+    name = "标签"
+    pageRef = "/tags"
     weight = 3
-
   [[menu.main]]
-    name = "Tags"
-    url = "/tags"
+    name = "归档"
+    pageRef = "/posts"
     weight = 4
+  [[menu.main]]
+    name = "关系图谱"
+    pageRef = "/graph"
+    weight = 5
+  [[menu.main]]
+    name = "关于"
+    pageRef = "/about"
+    weight = 6

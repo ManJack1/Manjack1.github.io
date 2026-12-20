@@ -1,26 +1,21 @@
-<header>
-    <div>
-        <h1>
-            <a href="{{ .Site.BaseURL }}">{{ .Site.Title }}</a>
-        </h1>
-        <div class="header-controls">
-            <nav class="header-nav">
-                {{- range .Site.Menus.main }}
-                <a href="{{ .URL }}">{{ .Name }}</a>
-                {{- end }}
-            </nav>
-            <button class="search-btn" id="searchBtn" aria-label="Search">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="11" cy="11" r="8"></circle>
-                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-                </svg>
-            </button>
-            <div class="toggle-switch">
-                <input type="checkbox" id="darkModeToggle" class="toggle-input" aria-label="Toggle dark mode">
-                <label for="darkModeToggle" class="toggle-label">
-                    <span class="toggle-slider"></span>
-                </label>
-            </div>
-        </div>
+<header class="site-header">
+  <div class="wrap header-bar">
+    <a class="brand" href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a>
+    <nav id="main-nav" aria-label="主导航">
+      {{ range site.Menus.main }}
+        {{ $current := or ($.IsMenuCurrent "main" .) (and (eq $.Kind "term") (eq .Page $.Parent)) }}
+        {{ if and $.IsPage (eq $.Section "posts") }}{{ $current = .Page.IsHome }}{{ end }}
+        <a href="{{ .URL }}" {{ if $current }}aria-current="page"{{ end }}>{{ .Name }}</a>
+      {{ end }}
+    </nav>
+    <div class="tools">
+      <button type="button" class="search-open" title="搜索笔记 (⌘ K / Ctrl K)" aria-label="搜索笔记" aria-haspopup="dialog">
+        {{ partial "icon.html" "search" }}
+      </button>
+      <button type="button" id="theme" aria-label="切换深色模式" title="切换明暗模式">
+        {{ partial "icon.html" "moon" }}{{ partial "icon.html" "sun" }}
+      </button>
+      <button type="button" id="menu" aria-controls="main-nav" aria-expanded="false" aria-label="导航菜单">{{ partial "icon.html" "menu" }}</button>
     </div>
+  </div>
 </header>

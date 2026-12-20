@@ -59,9 +59,9 @@ Export with `C-c C-e H H` (or `M-x org-hugo-export-to-md`)
 This is my blog post content.
 ```
 
-## Method 2: Native Hugo Org Support (Current Setup)
+## Method 2: Native Hugo Org Support
 
-Hugo has built-in support for Org files. You can write `.org` files directly in the `content/` directory.
+This method requires a Hugo configuration that allows Org content. The local Hugo 0.172.4 installation blocks direct Org rendering by default. Use Method 1 above to export Markdown for this site.
 
 ### File Structure
 

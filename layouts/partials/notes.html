@@ -1,0 +1,40 @@
+<section class="note-browser">
+  <div class="section-head">
+    {{ if .page.IsHome }}<h1>{{ .title }}</h1>{{ else }}<h2>{{ .title }}</h2>{{ end }}
+    <div class="display-tools">
+      <label class="sort">
+        <select aria-label="排序方式">
+          <option value="updated">最近更新</option>
+          <option value="published">最近发布</option>
+          <option value="oldest">最早发布</option>
+          <option value="title">标题顺序</option>
+        </select>
+        {{ partial "icon.html" "down" }}
+      </label>
+      <button type="button" data-view="list" title="列表视图" aria-label="列表视图" aria-pressed="true">{{ partial "icon.html" "list" }}</button>
+      <button type="button" data-view="grid" title="卡片视图" aria-label="卡片视图" aria-pressed="false">{{ partial "icon.html" "grid" }}</button>
+    </div>
+  </div>
+  {{ with .categories }}
+    <nav class="filters" aria-label="按分类浏览">
+      <a href="{{ site.Home.RelPermalink }}" aria-current="true">全部 <small>{{ len $.pages }}</small></a>
+      {{ range . }}
+        <a href="{{ .Page.RelPermalink }}">{{ .Page.Data.Term }} <small>{{ .Count }}</small></a>
+      {{ end }}
+    </nav>
+  {{ end }}
+  <ul class="notes" data-view="list">
+    {{ range .pages.ByLastmod.Reverse }}
+      <li class="note-row" data-updated="{{ .Lastmod.Unix }}" data-published="{{ .Date.Unix }}">
+        <div class="row-info">
+          <a class="note-name" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
+          <div class="inline-tags">
+            {{ range .GetTerms "categories" }}<a class="category" href="{{ .RelPermalink }}">{{ .Data.Term }}</a>{{ end }}
+            {{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .Data.Term }}</a>{{ end }}
+          </div>
+        </div>
+        <time datetime="{{ .Lastmod.Format "2006-01-02" }}" data-published="{{ .Date.Format "2006-01-02" }}" data-updated="{{ .Lastmod.Format "2006-01-02" }}">{{ if not .Lastmod.IsZero }}{{ .Lastmod.Format "2006-01-02" }}{{ end }}</time>
+      </li>
+    {{ else }}<li class="empty">还没有发布笔记。</li>{{ end }}
+  </ul>
+</section>

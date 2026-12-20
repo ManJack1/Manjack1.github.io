@@ -1,12 +1,18 @@
-{{- $pages := where .Site.RegularPages "Type" "posts" -}}
-[
-  {{- range $i, $p := $pages -}}
-  {{- if $i }},{{ end }}
-  {
-    "title": {{ $p.Title | jsonify }},
-    "url": {{ $p.RelPermalink | jsonify }},
-    "summary": {{ $p.Summary | plainify | jsonify }},
-    "tags": {{ $p.Params.tags | jsonify }}
-  }
-  {{- end }}
-]
+{{- $index := slice -}}
+{{- $notes := where site.RegularPages "Section" "posts" -}}
+{{- range $notes.ByLastmod.Reverse -}}
+  {{- $tags := slice -}}
+  {{- range .GetTerms "tags" -}}
+    {{- $tags = $tags | append (dict "name" .Data.Term "url" .RelPermalink) -}}
+  {{- end -}}
+  {{- $categories := slice -}}
+  {{- range .GetTerms "categories" -}}
+    {{- $categories = $categories | append (dict "name" .Data.Term "url" .RelPermalink) -}}
+  {{- end -}}
+  {{- $links := slice -}}
+  {{- range findRESubmatch `<a\s+[^>]*?href="([^"]+)"` (partialCached "note-content.html" . .RelPermalink) -}}
+    {{- $links = $links | append (htmlUnescape (index . 1)) -}}
+  {{- end -}}
+  {{- $index = $index | append (dict "title" .LinkTitle "original" .Title "url" .RelPermalink "text" .Plain "tags" $tags "categories" $categories "links" $links) -}}
+{{- end -}}
+{{- $index | jsonify -}}

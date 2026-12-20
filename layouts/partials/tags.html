@@ -1,0 +1,5 @@
+<div class="tags">
+  {{ range . }}
+    <a href="{{ .Page.RelPermalink }}"><span>#</span>{{ .Page.Data.Term }} <small>{{ .Count }}</small></a>
+  {{ end }}
+</div>

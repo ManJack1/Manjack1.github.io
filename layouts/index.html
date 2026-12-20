@@ -1,20 +1,33 @@
-{{- define "main" }}
-<section class="home-posts">
-    <h2>最近文章</h2>
-    <ul>
-        {{- range first 10 (where .Site.RegularPages "Type" "posts") }}
-        <li class="home-post-item">
-            <a class="home-post-title" href="{{ .Permalink }}">{{ .Title | .RenderString | plainify }}</a>
-            <div class="home-post-meta">
-                <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>
-                {{- with .GetTerms "tags" }}
-                {{- range . }}
-                <a href="{{ .Permalink }}" class="tag">{{ .LinkTitle }}</a>
-                {{- end }}
-                {{- end }}
-            </div>
-        </li>
-        {{- end }}
-    </ul>
-</section>
-{{- end }}
+{{ define "main" }}
+  {{ $notes := where site.RegularPages "Section" "posts" }}
+  {{ if not $notes }}
+    <div class="index-page">
+      <h1>{{ .Title }}</h1>
+      <p class="empty">还没有发布笔记。</p>
+    </div>
+  {{ else }}
+  {{ $categories := site.Taxonomies.categories.ByCount }}
+  {{ $tags := site.Taxonomies.tags.ByCount }}
+  <div class="library">
+    {{ partial "notes.html" (dict "page" . "title" .Title "pages" $notes "categories" $categories) }}
+    <aside class="sidebar">
+      <a class="panel mini-graph" href="{{ "graph/" | relURL }}">
+        <h2>关系图谱 {{ partial "icon.html" "expand" }}</h2>
+        <div class="network" id="preview"></div>
+      </a>
+      {{ with $tags }}
+      <section class="panel">
+        <h2><a href="{{ "tags/" | relURL }}">标签 {{ partial "icon.html" "arrow" }}</a></h2>
+        {{ partial "tags.html" (first 10 .) }}
+      </section>
+      {{ end }}
+      <section class="panel">
+        <h2><a href="{{ "posts/" | relURL }}">时间归档 {{ partial "icon.html" "arrow" }}</a></h2>
+        {{ range first 5 ($notes.GroupByDate "2006-01") }}
+        <a class="month" href="{{ "posts/" | relURL }}#m-{{ .Key }}">{{ if eq .Key "0001-01" }}未注明日期{{ else }}{{ (index .Pages 0).Date.Format "2006 年 1 月" }}{{ end }}<span>{{ len .Pages }}</span></a>
+        {{ end }}
+      </section>
+    </aside>
+  </div>
+  {{ end }}
+{{ end }}

@@ -1,0 +1,32 @@
+{{ define "main" }}
+{{ if not (where site.RegularPages "Section" "posts") }}
+  <div class="index-page">
+    <h1>{{ .Title }}</h1>
+    <p class="empty">发布笔记后，图谱会自动显示笔记之间的关联。</p>
+  </div>
+{{ else }}
+<section class="graph-page">
+  <div class="graph-head">
+    <h1>关系图谱</h1>
+    <a hidden id="global" href="{{ .RelPermalink }}">返回全局图谱</a>
+    <label class="graph-search">{{ partial "icon.html" "search" }}<input type="search" id="filter" placeholder="查找节点" aria-label="查找节点"></label>
+  </div>
+  <div class="graph-stage">
+    <div class="graph-filters">
+      <span class="legend"><i></i>笔记</span>
+      <label><input type="checkbox" id="categories" checked>分类</label>
+      <label><input type="checkbox" id="tags" checked>标签</label>
+    </div>
+    <div class="network" id="graph" aria-label="笔记关系图谱"></div>
+    <div class="zoom">
+      <button type="button" id="plus" aria-label="放大" title="放大">{{ partial "icon.html" "plus" }}</button>
+      <button type="button" id="minus" aria-label="缩小" title="缩小">{{ partial "icon.html" "minus" }}</button>
+      <button type="button" id="fit" aria-label="重置视图" title="重置视图">{{ partial "icon.html" "fit" }}</button>
+    </div>
+    <output id="graph-status"></output>
+  </div>
+  <p class="graph-help">实心点代表笔记和分类，空心小圆代表标签，箭头指向正文引用的笔记。可拖动、缩放，点击节点打开对应页面。</p>
+  <noscript>请启用 JavaScript 查看交互图谱。</noscript>
+</section>
+{{ end }}
+{{ end }}

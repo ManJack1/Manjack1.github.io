@@ -1,0 +1,25 @@
+{{- /* Process wiki references in rendered prose, keeping code, links and attributes intact. */ -}}
+{{- if not (strings.Contains .Content "[[") -}}
+  {{- .Content -}}
+{{- else -}}
+  {{- $tokens := `(?is)<pre\b.*?</pre>|<code\b.*?</code>|<a\b.*?</a>|<script\b.*?</script>|<style\b.*?</style>|<[^>]*>|\[\[[^\[\]<>\n]+\]\]|[^<\[]+|.` -}}
+  {{- range findRE $tokens .Content -}}
+    {{- if hasPrefix . "[[" -}}
+      {{- $parts := split (htmlUnescape (strings.TrimSuffix "]]" (strings.TrimPrefix "[[" .))) "|" -}}
+      {{- $name := trim (index $parts 0) " " -}}
+      {{- $target := or ($.GetPage $name) (site.GetPage (printf "/posts/%s" $name)) -}}
+      {{- if not $target -}}
+        {{- $posts := where site.RegularPages "Section" "posts" -}}
+        {{- $matches := union (where $posts "Title" $name) (where $posts "LinkTitle" $name) -}}
+        {{- if eq (len $matches) 1 }}{{ $target = index $matches 0 }}{{ end -}}
+      {{- end -}}
+      {{- with $target -}}
+        <a href="{{ .RelPermalink }}">{{ if gt (len $parts) 1 }}{{ index $parts 1 }}{{ else }}{{ .LinkTitle }}{{ end }}</a>
+      {{- else -}}
+        <span class="unresolved">{{ . }}</span>
+      {{- end -}}
+    {{- else -}}
+      {{- . | safeHTML -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}

@@ -1,18 +1,34 @@
-{{- define "main" }}
-    <h1>{{ .Title | .RenderString }}</h1>
-    <h4>{{ .Params.description }}</h4>
-
-    {{- if isset .Params "date" }}
-    <p class="author-date">{{ printf `<time datetime="%s">%s</time>` (.Date.Format "2006-01-02T15:04:05Z07:00") (.Date.Format "January 2, 2006") | safeHTML }}</p>
-    {{- end }}
-
-{{ .Content }}
-
-    {{- with .GetTerms "tags" }}
-    <div class="post-tags">
-        {{- range . }}
-        <a href="{{ .Permalink }}" class="tag">{{ .LinkTitle }}</a>
-        {{- end }}
-    </div>
-    {{- end }}
-{{- end }}
+{{ define "main" }}
+  {{ $note := eq .Section "posts" }}
+  {{ $toc := and $note (strings.Contains .TableOfContents "<a ") }}
+  <div class="reader {{ if not $toc }}narrow{{ end }}">
+    <article>
+      <div class="crumb">
+        <a href="{{ site.Home.RelPermalink }}">笔记库</a>
+        {{ range .GetTerms "categories" }}{{ partial "icon.html" "next" }}<a href="{{ .RelPermalink }}">{{ .Data.Term }}</a>{{ end }}
+      </div>
+      <h1>{{ .LinkTitle }}</h1>
+      {{ if $note }}
+        <div class="article-meta">
+          {{ if not .Lastmod.IsZero }}<time datetime="{{ .Lastmod.Format "2006-01-02" }}">更新于 {{ .Lastmod.Format "2006-01-02" }}</time>{{ end }}
+          {{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .Data.Term }}</a>{{ end }}
+          <a class="to-graph" href="{{ "graph/" | relURL }}?note={{ .RelPermalink }}">{{ partial "icon.html" "graph" }}局部图谱</a>
+        </div>
+      {{ end }}
+      {{ if $toc }}<details class="mobile-toc"><summary>本篇目录</summary><div data-toc></div></details>{{ end }}
+      <div class="prose">{{ partialCached "note-content.html" . .RelPermalink }}</div>
+      {{ if $note }}
+        <section class="group" id="backlinks" data-note="{{ .RelPermalink }}" hidden>
+          <h2>反向链接</h2><ul class="entries"></ul>
+        </section>
+        {{ $related := where (where site.RegularPages "Section" "posts") "Permalink" "ne" .Permalink }}
+        {{ with .Params.categories }}
+          {{ with where $related "Params.categories" "intersect" . }}
+            <section class="group"><h2>同分类笔记</h2>{{ partial "entries.html" (first 6 .ByLinkTitle) }}</section>
+          {{ end }}
+        {{ end }}
+      {{ end }}
+    </article>
+    {{ if $toc }}<aside class="toc"><h2>本篇目录</h2>{{ .TableOfContents }}</aside>{{ end }}
+  </div>
+{{ end }}

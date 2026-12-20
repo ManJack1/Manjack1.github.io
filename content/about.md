@@ -1,14 +1,8 @@
 ---
-title: "About"
+title: 关于
 date: 2026-03-21
 ---
 
-# About Me
+你好，我是 ManJack。这里是我的个人笔记库。
 
-Welcome to my blog! This is where I share my thoughts and experiences.
-
-This blog is built with:
-- [Hugo](https://gohugo.io/) - Static site generator
-- [Dario Theme](https://github.com/GrantBirki/dario) - Minimal and clean theme
-- [Org Mode](https://orgmode.org/) - For writing posts in Emacs
-- GitHub Pages - For hosting
+我用 [Emacs Org Mode](https://orgmode.org/) 写作，通过 [Hugo](https://gohugo.io/) 生成网站，发布在 GitHub Pages 上。

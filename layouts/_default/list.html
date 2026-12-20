@@ -1,0 +1,39 @@
+{{ define "main" }}
+  <div class="index-page">
+    {{ if eq .Kind "taxonomy" }}
+      <h1>{{ partial "title.html" . }}</h1>
+      {{ if not .Pages }}
+        <p class="empty">暂无{{ partial "title.html" . }}。</p>
+      {{ else if eq .Data.Plural "categories" }}
+        {{ range site.Taxonomies.categories.ByCount }}
+          <section class="group">
+            <h2><a href="{{ .Page.RelPermalink }}">{{ .Page.Data.Term }} {{ partial "icon.html" "arrow" }}</a></h2>
+            {{ partial "entries.html" .Pages.ByLinkTitle }}
+          </section>
+        {{ end }}
+      {{ else }}
+        {{ partial "tags.html" site.Taxonomies.tags.ByCount }}
+        {{ range site.Taxonomies.tags.Alphabetical }}
+          <section class="group">
+            <h2><a href="{{ .Page.RelPermalink }}">#{{ .Page.Data.Term }} {{ partial "icon.html" "arrow" }}</a></h2>
+            {{ partial "entries.html" .Pages.ByLinkTitle }}
+          </section>
+        {{ end }}
+      {{ end }}
+    {{ else if eq .Kind "term" }}
+      <a class="crumb" href="{{ .Parent.RelPermalink }}">{{ partial "title.html" .Parent }} {{ partial "icon.html" "next" }}</a>
+      <h1>{{ if eq .Data.Plural "tags" }}#{{ end }}{{ .Data.Term }}</h1>
+      {{ partial "notes.html" (dict "page" . "title" (printf "%d 篇笔记" (len .Pages)) "pages" .Pages) }}
+    {{ else }}
+      <h1>{{ partial "title.html" . }}</h1>
+      {{ range .RegularPagesRecursive.GroupByDate "2006-01" }}
+        <section class="group" id="m-{{ .Key }}">
+          <h2>{{ if eq .Key "0001-01" }}未注明日期{{ else }}{{ (index .Pages 0).Date.Format "2006 年 1 月" }}{{ end }} <small>{{ len .Pages }}</small></h2>
+          {{ partial "entries.html" .Pages }}
+        </section>
+      {{ else }}
+        <p class="empty">还没有发布笔记。</p>
+      {{ end }}
+    {{ end }}
+  </div>
+{{ end }}

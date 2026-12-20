@@ -5,7 +5,7 @@
 ```bash
 git init
 git add .
-git commit -m "Initial commit: Hugo blog with Archie theme"
+git commit -m "Initial commit: Hugo notes"
 ```
 
 ## 步骤 2: 连接到你的 GitHub 仓库
@@ -46,7 +46,31 @@ git push
 
 ## 工作流程
 
-### 创建新文章
+### 发布 Markdown 笔记
+
+运行 `hugo new content posts/my-note.md`，然后在 `content/posts/my-note.md` 中填写标题、分类和标签。保留模板生成的日期，写好后将 `draft` 改为 `false`。
+
+```toml
++++
+title = "Python 的函数参数"
+date = 2026-03-24T10:00:00+08:00
+categories = ["计算机科学"]
+tags = ["CS61A", "python"]
+draft = false
++++
+```
+
+分类适合存放学习方向，标签适合标注课程或知识点。新增分类会自动进入首页筛选和分类页。归档按发布日期分月，缺少发布日期时使用 `lastmod`。首页默认按更新时间排序。可以用 `linkTitle` 为笔记设置易读的显示标题。
+
+正文里写 `[[CS61A-00]]` 或 `[[CS61A-00|课程环境配置]]` 即可引用已有笔记，也可以写 `[课程环境配置](CS61A-00.md)`。双括号支持文件名（省略扩展名）或唯一标题。构建后，图谱会显示引用箭头，被引用的笔记底部会列出反向链接。图谱中取消勾选「分类」和「标签」，就能单独查看正文引用。
+
+运行 `hugo server -D` 可以在本机预览草稿。运行 `hugo --minify` 可以检查正式构建。通过 ox-hugo 写作时，记得在 Org 源文件里维护分类和标签，避免重新导出时覆盖 Markdown 中的手动修改。
+
+### 用 Emacs 写笔记
+
+本机 Hugo 0.172.4 默认不读取 `.org` 正文。建议按 [Emacs 配置指南](EMACS-ORG-SETUP.md) 的第一种方式，在 `content-org/` 写作并用 ox-hugo 导出到 `content/posts/`。双链示例适用于导出后的 Markdown。导出时也可以让 Org 链接生成指向其他笔记的普通 Markdown 链接。
+
+下面的直接写入方式只适用于已支持原生 Org 渲染的 Hugo 环境。
 
 1. 在 Emacs 中创建新的 `.org` 文件:
    ```bash
@@ -58,6 +82,7 @@ git push
    #+TITLE: 我的新文章
    #+DATE: 2026-03-21
    #+DRAFT: false
+   #+CATEGORIES: 计算机科学
    #+TAGS: hugo blogging
 
    * 内容开始
@@ -135,6 +160,5 @@ hugo --cleanDestinationDir
 ## 资源
 
 - [Hugo 文档](https://gohugo.io/documentation/)
-- [Archie 主题文档](https://github.com/athul/archie)
 - [GitHub Pages 文档](https://docs.github.com/en/pages)
 - [GitHub Actions 文档](https://docs.github.com/en/actions)
