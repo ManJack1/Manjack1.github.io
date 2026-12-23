@@ -70,7 +70,9 @@ draft = false
 
 新建和修改笔记后，Hugo 会在构建时通过 `layouts/partials/reading.html` 统计正文、英文单词和配图，生成字数及预计阅读时间。无需填写额外字段。算法说明见[关于页](content/about.md)。
 
-正式站点使用 `hugo.toml` 中的 `params.viewCounter` 连接[不蒜子](https://busuanzi.9420.ltd/)。`assets/js/views.js` 仅对当前页面发一次 POST，列表使用 GET 读取各篇数据。统计按域名和固定链接区分，改名时保留文章网址可延续计数。预览、筛选、排序及图谱更新不增加阅读量。
+统计数字只在文章页显示。标题下方显示字数、预计时长和阅读量，页脚显示全站访问量和访客数。
+
+正式站点使用 `hugo.toml` 中的 `params.viewCounter` 连接[不蒜子](https://busuanzi.9420.ltd/)。`assets/js/views.js` 仅对当前页面发一次 POST，列表只在选择「阅读最多」时用 GET 查询各篇阅读量。统计按域名和固定链接区分，改名时保留文章网址可延续计数。预览、筛选、排序及图谱更新不增加阅读量。
 
 将 `viewCounter` 设为空字符串可关闭统计。变更服务时同步更新关于页的说明。服务被拦截或没有响应时，页面会隐藏访问量，字数和预计时长仍然可见。
 

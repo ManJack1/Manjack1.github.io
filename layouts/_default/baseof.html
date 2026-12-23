@@ -35,10 +35,12 @@
   <main class="wrap" id="main">{{ block "main" . }}{{ end }}</main>
   <footer class="wrap site-footer">
     <span>{{ site.Copyright }} {{ now.Year }}</span>
+    {{ if and .IsPage (eq .Section "posts") }}
     <a class="site-stats" href="{{ "about/" | relURL }}#stats" title="查看统计说明" hidden>
       <span>全站访问 <b id="site-views"></b> 次</span>
       <span>访客 <b id="site-visitors"></b> 人</span>
     </a>
+    {{ end }}
     {{ with site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">{{ partial "icon.html" "rss" }} RSS 订阅</a>{{ end }}
   </footer>
   <dialog id="search-dialog" aria-label="搜索笔记">

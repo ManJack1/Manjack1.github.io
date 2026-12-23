@@ -1,11 +1,7 @@
 <ul class="entries">
   {{ range . }}
     <li><a href="{{ .RelPermalink }}"><span>{{ .LinkTitle }}</span>
-      <span class="entry-meta">
-        {{ partialCached "reading.html" . .RelPermalink }}
-        {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>{{ end }}
-        {{ partial "page-views.html" . }}
-      </span>
+      {{ if not .Date.IsZero }}<time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time>{{ end }}
     </a></li>
   {{ end }}
 </ul>

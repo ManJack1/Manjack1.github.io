@@ -28,19 +28,13 @@
     {{ range .pages.ByLastmod.Reverse }}
       <li class="note-row" data-updated="{{ .Lastmod.Unix }}" data-published="{{ .Date.Unix }}">
         <div class="row-info">
-          <div class="row-heading">
-            <a class="note-name" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
-            {{ partialCached "reading.html" . .RelPermalink }}
-          </div>
+          <a class="note-name" href="{{ .RelPermalink }}">{{ .LinkTitle }}</a>
           <div class="inline-tags">
             {{ range .GetTerms "categories" }}<a class="category" href="{{ .RelPermalink }}">{{ .Data.Term }}</a>{{ end }}
             {{ range .GetTerms "tags" }}<a href="{{ .RelPermalink }}">#{{ .Data.Term }}</a>{{ end }}
           </div>
         </div>
-        <div class="row-meta">
-          <time datetime="{{ .Lastmod.Format "2006-01-02" }}" data-published="{{ .Date.Format "2006-01-02" }}" data-updated="{{ .Lastmod.Format "2006-01-02" }}">{{ if not .Lastmod.IsZero }}{{ .Lastmod.Format "2006-01-02" }}{{ end }}</time>
-          {{ partial "page-views.html" . }}
-        </div>
+        <time datetime="{{ .Lastmod.Format "2006-01-02" }}" data-published="{{ .Date.Format "2006-01-02" }}" data-updated="{{ .Lastmod.Format "2006-01-02" }}">{{ if not .Lastmod.IsZero }}{{ .Lastmod.Format "2006-01-02" }}{{ end }}</time>
       </li>
     {{ else }}<li class="empty">还没有发布笔记。</li>{{ end }}
   </ul>
