@@ -1,0 +1,13 @@
+{{- /* Apply Medium's text rates separately to mixed-language notes. */ -}}
+{{- $cjk := `[\p{Han}\p{Hiragana}\p{Katakana}\p{Hangul}]` -}}
+{{- $chars := len (findRE $cjk .Plain) -}}
+{{- $rest := replaceRE $cjk " " .Plain -}}
+{{- $words := len (findRE `[\p{L}\p{N}]+(?:['’.-][\p{L}\p{N}]+)*` $rest) -}}
+{{- $textMinutes := add (div $chars 500.0) (div $words 265.0) -}}
+{{- /* First image adds 12s, second 11s, down to 3s from the tenth onward. */ -}}
+{{- $imageSeconds := 0 -}}
+{{- range $i, $_ := findRE `(?i)<img\b` .Content -}}
+  {{- $imageSeconds = add $imageSeconds (math.Max 3 (sub 12 $i)) -}}
+{{- end -}}
+{{- $minutes := math.Ceil (add $textMinutes (div $imageSeconds 60.0)) -}}
+<span class="reading">{{ lang.FormatNumber 0 (add $chars $words) }} 字 · 约 {{ int (math.Max 1 $minutes) }} 分钟</span>

@@ -38,7 +38,7 @@
         const select = document.querySelector('.sort select');
         if (sort && select) {
           select.value = sort;
-          select.onchange();
+          select.dispatchEvent(new Event('change'));
         }
         update(data);
       } else if (!notes) {

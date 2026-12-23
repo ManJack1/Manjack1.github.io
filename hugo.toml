@@ -21,6 +21,7 @@ capitalizeListTitles = false
 
 [params]
   description = "ManJack 的个人笔记库。"
+  viewCounter = "https://bsz.iirose.cn/api"
   [params.author]
     name = "ManJack"
 

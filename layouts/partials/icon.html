@@ -1,5 +1,6 @@
 <svg aria-hidden="true" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
 {{- if eq . "search" -}}<circle cx="10.8" cy="10.8" r="7.6"/><path d="m16.4 16.4 4.7 4.7"/>
+{{- else if eq . "eye" -}}<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>
 {{- else if eq . "menu" -}}<path d="M3 6h18M3 12h18M3 18h18"/>
 {{- else if eq . "sun" -}}<circle cx="12" cy="12" r="4.5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/>
 {{- else if eq . "moon" -}}<path d="M20.8 14A9.2 9.2 0 0 1 10 3.2 9.1 9.1 0 1 0 20.8 14Z"/>

@@ -66,6 +66,14 @@ draft = false
 
 运行 `hugo server -D` 可以在本机预览草稿。运行 `hugo --minify` 可以检查正式构建。通过 ox-hugo 写作时，记得在 Org 源文件里维护分类和标签，避免重新导出时覆盖 Markdown 中的手动修改。
 
+### 阅读信息和访问量
+
+新建和修改笔记后，Hugo 会在构建时通过 `layouts/partials/reading.html` 统计正文、英文单词和配图，生成字数及预计阅读时间。无需填写额外字段。算法说明见[关于页](content/about.md)。
+
+正式站点使用 `hugo.toml` 中的 `params.viewCounter` 连接[不蒜子](https://busuanzi.9420.ltd/)。`assets/js/views.js` 仅对当前页面发一次 POST，列表使用 GET 读取各篇数据。统计按域名和固定链接区分，改名时保留文章网址可延续计数。预览、筛选、排序及图谱更新不增加阅读量。
+
+将 `viewCounter` 设为空字符串可关闭统计。变更服务时同步更新关于页的说明。服务被拦截或没有响应时，页面会隐藏访问量，字数和预计时长仍然可见。
+
 ### 用 Emacs 写笔记
 
 本机 Hugo 0.172.4 默认不读取 `.org` 正文。建议按 [Emacs 配置指南](EMACS-ORG-SETUP.md) 的第一种方式，在 `content-org/` 写作并用 ox-hugo 导出到 `content/posts/`。双链示例适用于导出后的 Markdown。导出时也可以让 Org 链接生成指向其他笔记的普通 Markdown 链接。

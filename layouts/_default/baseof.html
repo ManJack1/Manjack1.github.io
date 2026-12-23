@@ -16,6 +16,11 @@
   <link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
   {{ end }}
   {{ partial "nonstdmeta.html" . }}
+  {{ if and hugo.IsProduction (not hugo.IsServer) site.Params.viewCounter }}
+    {{ with resources.Get "js/views.js" | minify | fingerprint }}
+    <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}" data-api="{{ site.Params.viewCounter }}"></script>
+    {{ end }}
+  {{ end }}
   {{ if or .IsHome (eq .Layout "graph") (and .IsPage (eq .Section "posts")) }}
     {{ with resources.Get "js/graph.js" | minify | fingerprint }}
     <script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
@@ -30,6 +35,10 @@
   <main class="wrap" id="main">{{ block "main" . }}{{ end }}</main>
   <footer class="wrap site-footer">
     <span>{{ site.Copyright }} {{ now.Year }}</span>
+    <a class="site-stats" href="{{ "about/" | relURL }}#stats" title="查看统计说明" hidden>
+      <span>全站访问 <b id="site-views"></b> 次</span>
+      <span>访客 <b id="site-visitors"></b> 人</span>
+    </a>
     {{ with site.Home.OutputFormats.Get "rss" }}<a href="{{ .RelPermalink }}">{{ partial "icon.html" "rss" }} RSS 订阅</a>{{ end }}
   </footer>
   <dialog id="search-dialog" aria-label="搜索笔记">

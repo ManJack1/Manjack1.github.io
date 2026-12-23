@@ -88,6 +88,10 @@ function loadNotes(revision = document.body.dataset.revision) {
       const key = ['oldest','published'].includes(sort.value) ? 'published' : 'updated';
       const rows = [...list.querySelectorAll('.note-row')];
       rows.sort((a, b) => {
+        if (sort.value === 'views') {
+          const diff = (b.dataset.views ?? -1) - (a.dataset.views ?? -1);
+          if (diff) return diff;
+        }
         if (sort.value === 'title') return a.querySelector('.note-name').textContent
           .localeCompare(b.querySelector('.note-name').textContent, 'zh-CN', { numeric: true });
         return (b.dataset[key] - a.dataset[key]) * (sort.value === 'oldest' ? -1 : 1);
