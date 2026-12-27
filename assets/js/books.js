@@ -209,6 +209,7 @@
       s.lib = lib;
       lib.GlobalWorkerOptions.workerSrc = '/vendor/pdfjs/pdf.worker.min.mjs';
       s.loading = lib.getDocument({url:asset(v.file), standardFontDataUrl:location.origin+'/vendor/pdfjs/standard_fonts/',
+        wasmUrl:location.origin+'/vendor/pdfjs/wasm/',useWorkerFetch:true,
         disableAutoFetch:true,disableStream:true,rangeChunkSize:262144,isEvalSupported:false});
       const doc = await s.loading.promise;
       if (active !== s) return;
