@@ -1,0 +1,83 @@
+{{ define "main" }}
+{{ with resources.Get "css/books.css" | minify | fingerprint }}
+<link rel="stylesheet" href="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}">
+{{ end }}
+{{ $catalog := resources.Get "reading.json" | transform.Unmarshal }}
+{{ $feedback := "https://github.com/ManJack1/Manjack1.github.io/issues/new?title=交易书库版权反馈" }}
+<section class="bookshelf" aria-labelledby="book-title">
+  <header class="book-intro">
+    <div>
+      <h1 id="book-title">交易书库</h1>
+      <p>{{ len $catalog }} 本书　·　中文与原文对照　·　免费阅读</p>
+    </div>
+    <label class="book-search">{{ partial "icon.html" "search" }}
+      <input id="book-query" type="search" placeholder="书名、作者或关键词" aria-label="在交易书库中搜索" autocomplete="off">
+    </label>
+  </header>
+  <div id="book-topics" role="group" aria-label="按主题筛选">
+    {{ range slice "全部" "交易心理" "市场结构" "交易系统" "量化研究" }}
+      <button type="button" aria-pressed="{{ if eq . "全部" }}true{{ else }}false{{ end }}">{{ . }}</button>
+    {{ end }}
+  </div>
+  <a id="recent-book" hidden></a>
+  <div class="book-grid">
+  {{ range $catalog }}
+    {{ $book := . }}
+    <article class="book-item" data-key="{{ .id }}" data-topic="{{ .topic }}">
+      <a class="book-cover" data-read="zh" tabindex="-1" aria-label="读《{{ .title }}》中文版" href="{{ printf "books/%s-zh.pdf" .id | relURL }}">
+        <img src="{{ printf "books/%s.webp" .id | relURL }}" width="397" height="580" alt="" loading="lazy">
+      </a>
+      <div class="book-info">
+        <h2>{{ .title }}</h2>
+        <div class="book-original" lang="{{ if eq .id "10" }}it{{ else }}en{{ end }}">{{ .original }}</div>
+        <div class="book-author">{{ .author }}</div>
+        <p>{{ .summary }}</p>
+        <div class="book-versions">
+        {{ range .versions }}
+          <a href="{{ printf "books/%s" .file | relURL }}" data-read="{{ .code }}" aria-label="读《{{ $book.title }}》{{ .label }}，{{ .pages }} 页" title="{{ .label }} · {{ .size }} MB">
+            {{ .label }} <small>{{ .pages }} 页</small>
+          </a>
+        {{ end }}
+        </div>
+      </div>
+    </article>
+  {{ end }}
+  </div>
+  <p id="book-empty" hidden role="status">没有匹配的书目。<button type="button">显示全部</button></p>
+  <footer class="book-notes">
+    <p>本栏免费提供研读稿，不设广告或付费入口。请仅作个人学习使用，未经权利人许可，请勿转载、销售或用于其他商业用途。<a href="{{ $feedback }}" rel="noopener" target="_blank">版权反馈 ↗</a></p>
+    <p>《资金管理专论》为意中对照，其余为中英对照。部分章节为概述，关键公式和数据请核对原文。阅读进度仅保存在当前浏览器。</p>
+  </footer>
+</section>
+<dialog id="book-reader" aria-labelledby="reading-title">
+  <div id="reading-bar">
+    <button id="back-shelf" type="button" title="返回书库" aria-label="返回书库">{{ partial "icon.html" "close" }}</button>
+    <h2 id="reading-title"></h2>
+    <div id="edition-toggle" role="group" aria-label="阅读版本"><button data-edition="zh">中文</button><button data-edition="dual">中英对照</button></div>
+    <a id="native-pdf" target="_blank" rel="noopener" title="在新标签中打开此版 PDF">PDF ↗</a>
+  </div>
+  <div id="reading-tools">
+    <button id="chapters" type="button" aria-controls="outline" aria-expanded="false" title="打开目录">{{ partial "icon.html" "list" }}<span>目录</span></button>
+    <div class="page-tools">
+      <button id="previous-page" aria-label="上一页" title="上一页">{{ partial "icon.html" "next" }}</button>
+      <form id="page-jump"><input id="page-number" aria-label="输入页码后回车跳转" inputmode="numeric" autocomplete="off"> / <span id="page-count"></span></form>
+      <button id="next-page" aria-label="下一页" title="下一页">{{ partial "icon.html" "next" }}</button>
+    </div>
+    <div class="page-tools">
+      <button id="zoom-out" title="缩小" aria-label="缩小">{{ partial "icon.html" "minus" }}</button>
+      <button id="zoom-fit" title="适合页宽" aria-label="适合页宽">页宽</button>
+      <button id="zoom-in" title="放大" aria-label="放大">{{ partial "icon.html" "plus" }}</button>
+    </div>
+  </div>
+  <div class="reading-area">
+    <nav id="outline" aria-label="章节目录" hidden></nav>
+    <div id="paper" tabindex="0" aria-label="阅读正文"><div id="pages"></div></div>
+    <div id="book-msg" role="status" hidden></div>
+  </div>
+  <div class="reading-foot"><span id="reading-chapter"></span><span>仅供非商业研读 · <a href="{{ $feedback }}" rel="noopener" target="_blank">版权反馈</a></span></div>
+</dialog>
+<script type="application/json" id="book-data">{{ $catalog | jsonify | safeJS }}</script>
+{{ with resources.Get "js/books.js" | fingerprint }}
+<script defer src="{{ .RelPermalink }}" integrity="{{ .Data.Integrity }}"></script>
+{{ end }}
+{{ end }}

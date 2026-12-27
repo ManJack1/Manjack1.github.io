@@ -47,6 +47,10 @@ capitalizeListTitles = false
     pageRef = "/graph"
     weight = 5
   [[menu.main]]
+    name = "交易书库"
+    pageRef = "/books"
+    weight = 6
+  [[menu.main]]
     name = "关于"
     pageRef = "/about"
-    weight = 6
+    weight = 7
